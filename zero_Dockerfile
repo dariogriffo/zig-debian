@@ -1,5 +1,5 @@
 ARG DEBIAN_DIST=bookworm
-FROM debian:$DEBIAN_DIST
+FROM debian:trixie
 
 ARG ZIG_VERSION
 ARG DEBIAN_DIST

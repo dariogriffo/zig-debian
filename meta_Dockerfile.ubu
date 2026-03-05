@@ -1,0 +1,18 @@
+FROM debian:trixie
+
+ARG ZIG_VERSION
+ARG UBUNTU_DIST
+ARG BUILD_VERSION
+ARG FULL_VERSION
+
+RUN mkdir -p /output/DEBIAN
+
+COPY packages/zig/output/DEBIAN/control /output/DEBIAN/
+
+RUN sed -i "s/DIST/$UBUNTU_DIST/" /output/DEBIAN/control
+RUN sed -i "s/BUILD_VERSION/$BUILD_VERSION/" /output/DEBIAN/control
+RUN sed -i "s/ZIG_VERSION/$ZIG_VERSION/" /output/DEBIAN/control
+
+RUN dpkg-deb --build /output /zig_$FULL_VERSION.deb
+
+
