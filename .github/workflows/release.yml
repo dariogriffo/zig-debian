@@ -101,17 +101,31 @@ jobs:
         with:
           name: source-artifact
 
+      # zig-oldstable is optional (zig_oldstable_version may be blank), so its
+      # .debs are only required when it was built. Every other pattern must
+      # match: ls fails the step if one is missing.
+      - name: List release files
+        id: files
+        env:
+          ZIG_OLDSTABLE_VERSION: ${{ inputs.zig_oldstable_version }}
+        run: |
+          set -euo pipefail
+          patterns=(zig_*.deb zig-stable_*.deb zig-stable_*.dsc zig-stable_*.orig.tar.gz zig-stable_*.debian.tar.xz)
+          if [ -n "$ZIG_OLDSTABLE_VERSION" ]; then
+            patterns+=(zig-oldstable_*.deb)
+          fi
+          ls -1 "${patterns[@]}"
+          {
+            echo 'list<<EOF'
+            printf '%s\n' "${patterns[@]}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
           draft: false
-          files: |
-            zig_*.deb
-            zig-stable_*.deb
-            zig-oldstable_*.deb
-            zig-stable_*.dsc
-            zig-stable_*.orig.tar.gz
-            zig-stable_*.debian.tar.xz
+          files: ${{ steps.files.outputs.list }}
           name: ${{ inputs.zig_stable_version }}+${{ inputs.build_version }}
           tag_name: ${{ inputs.zig_stable_version }}+${{ inputs.build_version }}
           fail_on_unmatched_files: true
